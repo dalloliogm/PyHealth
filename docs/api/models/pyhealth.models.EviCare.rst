@@ -65,7 +65,8 @@ The samples come from
 :class:`~pyhealth.tasks.EviCareDiagnosisPredictionMIMIC3` or
 :class:`~pyhealth.tasks.EviCareDiagnosisPredictionMIMIC4`; their
 ``history_icd_names``, ``history_ccs`` and ``days_ago`` fields carry the
-evidence and are not seen by the guide. See
+evidence. The default RETAIN guide does not use these fields; BoxLM also uses
+the versioned ICD histories, CCS histories and time gaps. See
 ``examples/diagnosis_prediction/evicare_mimic3.py`` for the full pipeline,
 including the paper's decoding settings and an offline fake-LLM mode.
 
@@ -97,10 +98,9 @@ true codes. Both take ``histories`` for the novel variants.
 
 .. note::
 
-   **Scope.** This implements EviCare(R), with RETAIN (embedding size 16) as
-   the default guide. Any PyHealth model that returns ``"logit"`` per label
-   can be the guide. BoxLM, the guide of the paper's main variant EviCare(B),
-   is not included.
+   **Scope.** RETAIN (embedding size 16) is the default guide. The inductive
+   :class:`~pyhealth.models.BoxLM` guide can also be used; its documented
+   differences from the reference mean this does not reproduce EviCare(B).
 
    **Differences from the paper and the official code**
    (`github.com/zhyccc/EviCare <https://github.com/zhyccc/EviCare>`_):

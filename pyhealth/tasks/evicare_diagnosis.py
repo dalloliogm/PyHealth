@@ -394,6 +394,9 @@ class _EviCareDiagnosisPrediction(BaseTask):
         self.setting = setting
         self.min_visits = min_visits
         self.sample_mode = sample_mode
+        # Task attributes form the cache key. Rebuild older samples which did
+        # not contain ICD versions, rather than silently reusing that cache.
+        self._sample_format_version = 2
         self.ccs_mapping = _resolve_mapping(ccs_mapping, self._icd_versions)
         self.input_schema = {"conditions": "nested_sequence"}
         self.output_schema = {"ccs_targets": "multilabel"}
@@ -474,6 +477,9 @@ class _EviCareDiagnosisPrediction(BaseTask):
             "conditions": conditions,
             "ccs_targets": targets,
             "history_icd": [[icd for icd, _, _ in codes] for _, _, codes in history],
+            "history_icd_versions": [
+                [version for _, version, _ in codes] for _, _, codes in history
+            ],
             "history_icd_names": [
                 [self.ccs_mapping.icd_name(icd, ver) for icd, ver, _ in codes]
                 for _, _, codes in history
@@ -504,13 +510,13 @@ class _EviCareDiagnosisPrediction(BaseTask):
               input; schema ``nested_sequence``).
             - ``ccs_targets``: CCS codes of the target admission (all of them,
               or only the novel ones); schema ``multilabel``.
-            - ``history_icd``, ``history_icd_names``, ``history_ccs``: per
+            - ``history_icd``, ``history_icd_versions``, ``history_icd_names``, ``history_ccs``: per
               history visit, the ICD codes, their descriptions and their CCS
               parents, aligned element by element.
             - ``days_ago``: per history visit, the days from its admission to
               the target admission.
 
-            The last four fields are outside the schema and are passed
+            These history fields are outside the schema and are passed
             through unchanged; :class:`~pyhealth.models.EviCare` reads them.
             The list is empty if the patient has fewer than ``min_visits``
             usable admissions. In the ``"novel"`` setting, targets without a

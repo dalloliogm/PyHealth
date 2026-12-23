@@ -270,6 +270,7 @@ class TestEviCareTaskMIMIC3(unittest.TestCase):
     def test_evidence_fields_are_aligned(self):
         sample = self.task()(self.patient)[0]
         self.assertEqual(sample["history_icd"], [["4019", "25000"], ["42731", "4019"]])
+        self.assertEqual(sample["history_icd_versions"], [[9, 9], [9, 9]])
         self.assertEqual(sample["history_ccs"], [["98", "49"], ["106", "98"]])
         self.assertEqual(
             sample["history_icd_names"][1],
@@ -640,6 +641,7 @@ class TestEviCareTaskMIMIC4(unittest.TestCase):
         sample = task(patient)[-1]
         self.assertEqual(sample["conditions"], [["98", "49"], ["108"]])
         self.assertEqual(sample["history_icd"][1], ["I509", "4280"])
+        self.assertEqual(sample["history_icd_versions"], [[9, 10], [10, 9]])
         self.assertEqual(
             sample["history_icd_names"][1],
             ["Heart failure, unspecified", "Congestive heart failure, unspecified"],

@@ -9,6 +9,7 @@ from .apn import (
     masked_mse as masked_mse,
 )
 from .base_model import BaseModel
+from .boxlm import BoxLM as BoxLM, BoxLMResources as BoxLMResources
 from .behrt import (
     BEHRT as BEHRT,
     BEHRTEmbedding as BEHRTEmbedding,

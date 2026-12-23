@@ -915,6 +915,9 @@ class EviCare(BaseModel):
             guide_model = guide_model(dataset, **guide_kwargs)
         if not isinstance(guide_model, nn.Module):
             raise TypeError("guide_model must be a model class or instance.")
+        guide_labels = getattr(guide_model, "label_codes", self.label_codes)
+        if list(guide_labels) != self.label_codes:
+            raise ValueError("guide label order must match the EviCare label vocabulary.")
         self.guide = guide_model
 
     def forward(self, **kwargs: Any) -> dict[str, torch.Tensor]:
